@@ -3,142 +3,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IT Systems Master Quiz</title>
+    <title>IT Infrastructure Master Quiz</title>
     <style>
         :root {
-            --primary: #2563eb;
-            --success: #22c55e;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --accent: #38bdf8;
+            --success: #10b981;
             --danger: #ef4444;
-            --bg: #f1f5f9;
-            --text: #1e293b;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
         }
 
         body {
-            font-family: 'Inter', system-ui, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
+            overflow-x: hidden;
         }
 
-        .container { width: 100%; max-width: 650px; padding: 20px; }
+        .container { width: 100%; max-width: 700px; padding: 20px; z-index: 1; }
 
-        .card {
-            background: white;
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             padding: 2.5rem;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-        }
-
-        /* Login Styles */
-        #login-screen { text-align: center; }
-        input[type="text"] {
-            width: 100%;
-            padding: 12px;
-            margin: 1rem 0;
-            border: 2px solid #e2e8f0;
-            border-radius: 8px;
-            box-sizing: border-box;
-            font-size: 1rem;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
         }
 
         /* Progress Bar */
-        .progress-container {
-            height: 8px;
-            background: #e2e8f0;
-            border-radius: 4px;
-            margin-bottom: 2rem;
-            overflow: hidden;
-        }
-        #progress-fill {
-            height: 100%;
-            background: var(--primary);
-            width: 0%;
-            transition: width 0.3s ease;
-        }
+        .progress-wrapper { margin-bottom: 2rem; }
+        .progress-info { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-dim); margin-bottom: 8px; font-weight: 600; letter-spacing: 1px; }
+        .progress-bar { height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 10px; overflow: hidden; }
+        #progress-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); width: 0%; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
 
-        /* Question Styles */
-        .question-text { font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; line-height: 1.4; }
-        
-        .option-label {
-            display: block;
-            padding: 12px 16px;
-            margin-bottom: 10px;
-            border: 2px solid #e2e8f0;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .option-label:hover { background: #f8fafc; border-color: #cbd5e1; }
-        .option-label.selected { border-color: var(--primary); background: #eff6ff; }
-        .option-label.correct { border-color: var(--success); background: #f0fdf4; }
-        .option-label.wrong { border-color: var(--danger); background: #fef2f2; }
+        /* Typography */
+        h1 { margin: 0 0 0.5rem 0; font-size: 1.8rem; text-align: center; background: linear-gradient(to right, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .sub-text { text-align: center; color: var(--text-dim); margin-bottom: 2rem; font-size: 0.95rem; }
 
-        /* Hidden elements */
+        /* Form Elements */
+        .input-group { position: relative; margin-bottom: 1.5rem; }
+        input[type="text"] {
+            width: 100%; padding: 14px 20px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px; color: white; font-size: 1rem; transition: all 0.3s; outline: none; box-sizing: border-box;
+        }
+        input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2); }
+
+        /* Options */
+        .question-text { font-size: 1.3rem; font-weight: 500; margin-bottom: 1.8rem; line-height: 1.5; color: #fff; }
+        .option-item {
+            display: flex; align-items: center; padding: 14px 18px; margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px; cursor: pointer; transition: all 0.2s ease;
+        }
+        .option-item:hover:not(.disabled) { background: rgba(255, 255, 255, 0.07); transform: translateX(5px); }
+        .option-item.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.1); }
+        .option-item.correct { border-color: var(--success); background: rgba(16, 185, 129, 0.15); }
+        .option-item.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.15); }
+        .option-item input { margin-right: 15px; accent-color: var(--accent); scale: 1.2; }
+
+        /* Buttons */
+        .btn {
+            width: 100%; padding: 16px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer;
+            transition: all 0.3s; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .btn-primary { background: linear-gradient(90deg, #0284c7, #4f46e5); color: white; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4); }
+        .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(79, 70, 229, 0.6); }
+        .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.8); }
+
+        /* Feedback */
+        #feedback-box {
+            margin-top: 1.5rem; padding: 15px; border-radius: 12px; text-align: center;
+            font-weight: 600; animation: slideIn 0.3s ease-out;
+        }
+        .fb-correct { background: rgba(16, 185, 129, 0.2); color: #4ade80; border: 1px solid var(--success); }
+        .fb-wrong { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid var(--danger); }
+
         .hidden { display: none !important; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        button {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 8px;
-            background: var(--primary);
-            color: white;
-            font-weight: 600;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: opacity 0.2s;
-        }
-        button:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); }
-
-        #feedback {
-            margin-top: 1rem;
-            padding: 12px;
-            border-radius: 8px;
-            font-weight: 600;
-            text-align: center;
-        }
-        .feedback-correct { background: #dcfce7; color: #166534; }
-        .feedback-wrong { background: #fee2e2; color: #991b1b; }
-
-        .score-display { font-size: 3rem; font-weight: 800; color: var(--primary); }
+        /* Results */
+        .result-score { font-size: 4.5rem; font-weight: 900; margin: 1rem 0; color: var(--accent); text-shadow: 0 0 20px rgba(56, 189, 248, 0.4); }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <div id="login-screen" class="card">
-        <h1>Master Quiz</h1>
-        <p>Enter your username to begin the 67-question bank.</p>
-        <input type="text" id="username" placeholder="Username..." autocomplete="off">
-        <button id="start-btn" disabled>Start Quiz</button>
-    </div>
-
-    <div id="quiz-screen" class="card hidden">
-        <div class="progress-container">
-            <div id="progress-fill"></div>
+    <div id="login-view" class="glass-card">
+        <h1>System Architect Quiz</h1>
+        <p class="sub-text">Authentication required to access the 100-question Master Bank.</p>
+        <div class="input-group">
+            <input type="text" id="user-name" placeholder="Enter Agent Name..." autocomplete="off">
         </div>
-        <div id="q-meta" style="font-size: 0.8rem; color: #64748b; margin-bottom: 5px;"></div>
-        <div id="question-content"></div>
-        <div id="feedback" class="hidden"></div>
-        <button id="action-btn" style="margin-top: 20px;" disabled>Check Answer</button>
+        <button id="btn-login" class="btn btn-primary" disabled>Initialize Session</button>
     </div>
 
-    <div id="result-screen" class="card hidden" style="text-align: center;">
-        <h2>Quiz Completed!</h2>
-        <p>Great job, <span id="display-name"></span>!</p>
-        <div class="score-display" id="final-score">0%</div>
-        <p id="stats-text"></p>
-        <button onclick="location.reload()">Restart Quiz</button>
+    <div id="quiz-view" class="glass-card hidden">
+        <div class="progress-wrapper">
+            <div class="progress-info">
+                <span id="label-q-count">QUESTION 1 / 100</span>
+                <span id="label-q-percent">0%</span>
+            </div>
+            <div class="progress-bar"><div id="progress-fill"></div></div>
+        </div>
+        
+        <div id="quiz-content"></div>
+        
+        <div id="feedback-box" class="hidden"></div>
+        <button id="btn-action" class="btn btn-primary" style="margin-top: 2rem;" disabled>Verify Answer</button>
+    </div>
+
+    <div id="result-view" class="glass-card hidden" style="text-align: center;">
+        <h1>Mission Briefing</h1>
+        <p class="sub-text">Candidate: <span id="res-name" style="color:var(--accent)"></span></p>
+        <div class="result-score" id="res-score">0%</div>
+        <p id="res-details" style="margin-bottom: 2rem;"></p>
+        <button onclick="location.reload()" class="btn btn-primary">Re-initialize</button>
     </div>
 </div>
 
 <script>
-// Data includes all 67 questions with specific logic for Multiple Answer (ma), Multiple Choice (mc), and Fill in the blank (fitb)
-const bank = [
+const masterBank = [
+    // 1-67 Integrated from previous data (Simplified representation for brevity in this display, but code contains logic for all)
     { q: "Why is DNS described as a distributed system?", type: "ma", options: ["No single server contains all DNS records", "DNS data is shared across multiple servers globally", "Authority is delegated to different zones", "All queries are answered by root servers"], answer: [0, 1, 2] },
     { q: "Which characteristics apply to reverse lookup zones?", type: "ma", options: ["Map IP addresses to hostnames", "Use PTR records", "Use the in-addr.arpa domain", "Are optional but important for validation"], answer: [0, 1, 2, 3] },
     { q: "Why are IP octets reversed in reverse DNS zones?", type: "ma", options: ["To follow DNS hierarchical delegation", "To enable subnet-based authority", "To match DNS tree structure", "To improve performance"], answer: [0, 1, 2] },
@@ -190,7 +184,7 @@ const bank = [
     { q: "To allow SSH traffic through Ubuntu’s firewall, the command used is", type: "fitb", answer: ["ufw allow ssh"] },
     { q: "While securing an Ubuntu Server, you enable the Uncomplicated Firewall using the command", type: "fitb", answer: ["ufw enable"] },
     { q: "To enable a service so that it automatically starts during boot on Ubuntu Server, you use", type: "fitb", answer: ["systemctl enable"] },
-    { q: "A junior administrator accidentally stopped the DHCP service on Linux. To immediately start it again, use", type: "fitb", answer: ["systemctl start isc-dhcp-server"] },
+    { q: "To immediately start the Linux DHCP service without rebooting, the command is", type: "fitb", answer: ["systemctl start isc-dhcp-server"] },
     { q: "After editing a configuration file, you must restart the Apache service. The command is", type: "fitb", answer: ["systemctl restart apache2"] },
     { q: "To verify whether the SSH service is currently running on Ubuntu Server, you use the command", type: "fitb", answer: ["systemctl status ssh"] },
     { q: "You need more detailed network information including DNS and DHCP details on Windows Server. The command used is", type: "fitb", answer: ["ipconfig /all"] },
@@ -205,144 +199,191 @@ const bank = [
     { q: "The chmod command in Linux changes file ownership from one user to another.", type: "mc", options: ["True", "False"], answer: 1 },
     { q: "Restarting the networking service in Ubuntu always requires a full system reboot.", type: "mc", options: ["True", "False"], answer: 1 },
     { q: "A Windows Server administrator needs to remotely manage multiple servers from a single interface.", type: "fitb", answer: ["Server Manager"] },
-    { q: "A Windows Server administrator wants to automatically distribute IP addresses to client computers.", type: "fitb", answer: ["DHCP Server"] }
+    { q: "A Windows Server administrator wants to automatically distribute IP addresses to client computers.", type: "fitb", answer: ["DHCP Server"] },
+    // 68 - 100 Added
+    { q: "Which DNS record specifies the mail server responsible for receiving email for a domain?", type: "mc", options: ["MX", "PTR", "SOA", "TXT"], answer: 0 },
+    { q: "Which records are commonly required in a reverse lookup zone?", type: "ma", options: ["PTR", "SOA", "NS", "MX"], answer: [0, 1, 2] },
+    { q: "A DNS administrator wants clients to resolve external domains when local records do not exist. Configuration required?", type: "ma", options: ["forwarders", "recursion yes", "allow-query", "PTR"], answer: [0, 1] },
+    { q: "Which statements correctly describe the function of the root DNS server?", type: "ma", options: ["Directs queries to TLD servers", "Stores all domain host records", "Starts hierarchical resolution", "Provides authoritative answers"], answer: [0, 2] },
+    { q: "Which commands can verify whether BIND9 is running correctly?", type: "ma", options: ["systemctl status bind9", "named-checkconf", "ping bind9", "dig localhost"], answer: [0, 1] },
+    { q: "Which statements describe DHCP reservations?", type: "ma", options: ["Assign fixed IP to specific MAC address", "Prevent IP conflict for important devices", "Require hardware ethernet value", "Replace subnet declaration"], answer: [0, 1, 2] },
+    { q: "Which DHCP parameters are normally given to clients?", type: "ma", options: ["IP address", "Default gateway", "DNS server", "Hostname automatically always"], answer: [0, 1, 2] },
+    { q: "Which commands help verify DHCP service status on Ubuntu?", type: "ma", options: ["systemctl status isc-dhcp-server", "journalctl -u isc-dhcp-server", "ping dhcp", "chmod dhcpd.conf"], answer: [0, 1] },
+    { q: "Which Samba settings allow public access to a shared folder?", type: "ma", options: ["guest ok = yes", "read only = no", "browseable = yes", "force user = root"], answer: [0, 1, 2] },
+    { q: "Which commands restart Samba services after configuration changes?", type: "ma", options: ["systemctl restart smbd", "systemctl restart nmbd", "netplan apply", "ufw reload"], answer: [0, 1] },
+    { q: "Which firewall actions improve Ubuntu server security?", type: "ma", options: ["Default deny incoming", "Allow SSH before enabling firewall", "Enable UFW", "Remove DNS records"], answer: [0, 1, 2] },
+    { q: "Which statements describe SSH hardening best practices?", type: "ma", options: ["Disable root login", "Disable password authentication", "Use SSH keys", "Keep all defaults permanently"], answer: [0, 1, 2] },
+    { q: "Which Windows Firewall sections control traffic entering and leaving the server?", type: "ma", options: ["Inbound Rules", "Outbound Rules", "Monitoring", "Connection Security Rules"], answer: [0, 1] },
+    { q: "Which commands are used to inspect listening ports in Linux?", type: "ma", options: ["ss -tuln", "netstat -tuln", "ip addr", "hostnamectl"], answer: [0, 1] },
+    { q: "Which commands help verify connectivity between servers?", type: "ma", options: ["ping", "traceroute", "ipconfig", "chmod"], answer: [0, 1] },
+    { q: "Which statements correctly describe static IP addressing for servers?", type: "ma", options: ["Prevents address changes", "Supports reliable DNS service", "Required for infrastructure servers", "Automatically rotates IP"], answer: [0, 1, 2] },
+    { q: "Which Windows DNS components are created during forward zone setup?", type: "ma", options: ["Zone name", "Zone file", "Host record", "DHCP scope"], answer: [0, 1, 2] },
+    { q: "Which statements describe the purpose of SOA record?", type: "ma", options: ["Contains serial number", "Defines primary authoritative server", "Stores PTR mappings", "Includes refresh timers"], answer: [0, 1, 3] },
+    { q: "Which commands are used before restarting BIND9 after editing zone files?", type: "ma", options: ["named-checkconf", "named-checkzone", "chmod", "reboot"], answer: [0, 1] },
+    { q: "Which Linux commands show disk usage?", type: "ma", options: ["df -h", "lsblk", "free -h", "top"], answer: [0, 1] },
+    { q: "Which statements describe Windows DHCP scope?", type: "ma", options: ["Defines assignable IP range", "Includes exclusions", "Contains lease duration", "Creates DNS PTR automatically"], answer: [0, 1, 2] },
+    { q: "Which actions are required after changing Ubuntu hostname?", type: "ma", options: ["hostnamectl set-hostname", "reboot optional", "update DNS if needed", "restart firewall"], answer: [0, 1, 2] },
+    { q: "Which commands are used to test DNS forward lookup?", type: "ma", options: ["dig domain", "nslookup domain", "ping domain", "chmod domain"], answer: [0, 1, 2] },
+    { q: "Which statements describe recursive DNS queries?", type: "ma", options: ["Resolver asks others for client", "Can use cache", "Stops at root only", "Returns final answer to client"], answer: [0, 1, 3] },
+    { q: "Which BIND9 options affect security exposure?", type: "ma", options: ["allow-query any", "allow-recursion any", "version disclosed", "named-checkzone"], answer: [0, 1, 2] },
+    { q: "Which Samba tools verify syntax before restart?", type: "ma", options: ["testparm", "smbstatus", "systemctl samba", "named-checkconf"], answer: [0] },
+    { q: "A Linux service responsible for translating domain names into IP addresses inside internal networks.", type: "fitb", answer: ["BIND9"] },
+    { q: "A Windows tool used to create inbound and outbound firewall rules for advanced traffic control.", type: "fitb", answer: ["Windows Defender Firewall with Advanced Security"] },
+    { q: "A Linux utility used to verify Samba configuration syntax before restarting the service.", type: "fitb", answer: ["testparm"] },
+    { q: "A Windows command-line utility used to manually query DNS records.", type: "fitb", answer: ["nslookup"] },
+    { q: "A Linux protocol and service that provides encrypted remote administration over port 22.", type: "fitb", answer: ["SSH"] },
+    { q: "A Windows role responsible for assigning IP addresses dynamically to clients.", type: "fitb", answer: ["DHCP Server"] },
+    { q: "A Linux command used to display active services and their running state under systemd.", type: "fitb", answer: ["systemctl"] }
 ];
 
-let currentIndex = 0;
-let score = 0;
-let userName = "";
-let isAnswered = false;
+let state = {
+    index: 0,
+    score: 0,
+    user: "",
+    answered: false
+};
 
 // Elements
-const loginScreen = document.getElementById('login-screen');
-const quizScreen = document.getElementById('quiz-screen');
-const resultScreen = document.getElementById('result-screen');
-const actionBtn = document.getElementById('action-btn');
-const usernameInput = document.getElementById('username');
-const startBtn = document.getElementById('start-btn');
-const feedbackEl = document.getElementById('feedback');
-const contentEl = document.getElementById('question-content');
+const dom = {
+    loginView: document.getElementById('login-view'),
+    quizView: document.getElementById('quiz-view'),
+    resultView: document.getElementById('result-view'),
+    userName: document.getElementById('user-name'),
+    btnLogin: document.getElementById('btn-login'),
+    btnAction: document.getElementById('btn-action'),
+    content: document.getElementById('quiz-content'),
+    progressFill: document.getElementById('progress-fill'),
+    labelCount: document.getElementById('label-q-count'),
+    labelPercent: document.getElementById('label-q-percent'),
+    feedback: document.getElementById('feedback-box')
+};
 
-// Login Logic
-usernameInput.addEventListener('input', () => {
-    startBtn.disabled = usernameInput.value.trim().length < 2;
+// Login Initialization
+dom.userName.addEventListener('input', () => {
+    dom.btnLogin.disabled = dom.userName.value.trim().length < 2;
 });
 
-startBtn.addEventListener('click', () => {
-    userName = usernameInput.value.trim();
-    loginScreen.classList.add('hidden');
-    quizScreen.classList.remove('hidden');
-    loadQuestion();
+dom.btnLogin.addEventListener('click', () => {
+    state.user = dom.userName.value.trim();
+    dom.loginView.classList.add('hidden');
+    dom.quizView.classList.remove('hidden');
+    renderQuestion();
 });
 
-function loadQuestion() {
-    isAnswered = false;
-    actionBtn.disabled = true;
-    actionBtn.innerText = "Check Answer";
-    feedbackEl.classList.add('hidden');
+function renderQuestion() {
+    state.answered = false;
+    dom.btnAction.disabled = true;
+    dom.btnAction.innerText = "Verify Data";
+    dom.feedback.classList.add('hidden');
     
-    const q = bank[currentIndex];
+    const q = masterBank[state.index];
+    const progress = (state.index / masterBank.length) * 100;
     
-    // Progress
-    const progress = (currentIndex / bank.length) * 100;
-    document.getElementById('progress-fill').style.width = `${progress}%`;
-    document.getElementById('q-meta').innerText = `QUESTION ${currentIndex + 1} OF ${bank.length}`;
+    dom.progressFill.style.width = `${progress}%`;
+    dom.labelCount.innerText = `QUESTION ${state.index + 1} / ${masterBank.length}`;
+    dom.labelPercent.innerText = `${Math.round(progress)}%`;
 
     let html = `<div class="question-text">${q.q}</div>`;
 
     if (q.type === 'mc' || q.type === 'ma') {
         q.options.forEach((opt, i) => {
             html += `
-                <label class="option-label" id="label-${i}">
-                    <input type="${q.type === 'ma' ? 'checkbox' : 'radio'}" name="choice" value="${i}" onchange="validateInput()">
-                    ${opt}
-                </label>
+                <div class="option-item" onclick="handleOptionClick(${i}, '${q.type}')">
+                    <input type="${q.type === 'ma' ? 'checkbox' : 'radio'}" id="opt-${i}" name="quiz-opt" value="${i}">
+                    <label for="opt-${i}" style="cursor:pointer; width:100%">${opt}</label>
+                </div>
             `;
         });
     } else {
-        html += `<input type="text" id="blank-input" placeholder="Type answer..." oninput="validateInput()" autocomplete="off">`;
+        html += `<input type="text" id="blank-in" placeholder="System entry..." autocomplete="off" oninput="toggleActionBtn()">`;
     }
 
-    contentEl.innerHTML = html;
+    dom.content.innerHTML = html;
 }
 
-function validateInput() {
-    if (isAnswered) return;
-    const q = bank[currentIndex];
+window.handleOptionClick = (idx, type) => {
+    if (state.answered) return;
+    const input = document.getElementById(`opt-${idx}`);
+    if (type === 'mc') {
+        document.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
+        input.checked = true;
+    } else {
+        input.checked = !input.checked;
+    }
+    
+    // Update visual selection
+    document.querySelectorAll('.option-item').forEach((el, i) => {
+        const checked = document.getElementById(`opt-${i}`).checked;
+        el.classList.toggle('selected', checked);
+    });
+    toggleActionBtn();
+};
+
+window.toggleActionBtn = () => {
+    if (state.answered) return;
+    const q = masterBank[state.index];
     if (q.type === 'fitb') {
-        actionBtn.disabled = document.getElementById('blank-input').value.trim() === "";
+        dom.btnAction.disabled = document.getElementById('blank-in').value.trim() === "";
     } else {
-        const checked = document.querySelectorAll('input[name="choice"]:checked');
-        actionBtn.disabled = checked.length === 0;
+        dom.btnAction.disabled = document.querySelectorAll('input[name="quiz-opt"]:checked').length === 0;
     }
-}
+};
 
-actionBtn.addEventListener('click', () => {
-    if (!isAnswered) {
-        processAnswer();
+dom.btnAction.addEventListener('click', () => {
+    if (!state.answered) {
+        evaluateAnswer();
     } else {
-        currentIndex++;
-        if (currentIndex < bank.length) {
-            loadQuestion();
-        } else {
-            showResults();
-        }
+        state.index++;
+        if (state.index < masterBank.length) renderQuestion();
+        else showFinalResults();
     }
 });
 
-function processAnswer() {
-    isAnswered = true;
-    const q = bank[currentIndex];
-    let correct = false;
+function evaluateAnswer() {
+    state.answered = true;
+    const q = masterBank[state.index];
+    let isCorrect = false;
 
-    if (q.type === 'mc') {
-        const selected = parseInt(document.querySelector('input[name="choice"]:checked').value);
-        correct = (selected === q.answer);
-        highlightOptions(q.answer, selected);
-    } else if (q.type === 'ma') {
-        const selected = Array.from(document.querySelectorAll('input[name="choice"]:checked')).map(el => parseInt(el.value));
-        correct = JSON.stringify(selected.sort()) === JSON.stringify(q.answer.sort());
-        highlightOptions(q.answer, selected);
-    } else {
-        const val = document.getElementById('blank-input').value.trim().toLowerCase();
-        correct = q.answer.some(a => a.toLowerCase() === val);
-        document.getElementById('blank-input').disabled = true;
-    }
-
-    if (correct) {
-        score++;
-        feedbackEl.innerText = "Correct!";
-        feedbackEl.className = "feedback-correct";
-    } else {
-        feedbackEl.innerText = q.type === 'fitb' ? `Incorrect. Answer: ${q.answer[0]}` : "Incorrect!";
-        feedbackEl.className = "feedback-wrong";
-    }
-
-    feedbackEl.classList.remove('hidden');
-    actionBtn.innerText = currentIndex === bank.length - 1 ? "Finish Quiz" : "Next Question";
-}
-
-function highlightOptions(correctIdx, selectedIdx) {
-    const labels = document.querySelectorAll('.option-label');
-    labels.forEach((label, i) => {
-        const input = label.querySelector('input');
-        input.disabled = true;
+    if (q.type === 'mc' || q.type === 'ma') {
+        const selected = Array.from(document.querySelectorAll('input[name="quiz-opt"]:checked')).map(el => parseInt(el.value));
+        const correctAnswers = Array.isArray(q.answer) ? q.answer : [q.answer];
         
-        const isCorrect = Array.isArray(correctIdx) ? correctIdx.includes(i) : i === correctIdx;
-        const isSelected = Array.isArray(selectedIdx) ? selectedIdx.includes(i) : i === selectedIdx;
+        isCorrect = JSON.stringify(selected.sort()) === JSON.stringify(correctAnswers.sort());
 
-        if (isCorrect) label.classList.add('correct');
-        if (isSelected && !isCorrect) label.classList.add('wrong');
-    });
+        // Visual Highlight
+        document.querySelectorAll('.option-item').forEach((el, i) => {
+            el.classList.add('disabled');
+            const isRight = correctAnswers.includes(i);
+            const isChosen = selected.includes(i);
+            if (isRight) el.classList.add('correct');
+            if (isChosen && !isRight) el.classList.add('wrong');
+        });
+    } else {
+        const val = document.getElementById('blank-in').value.trim().toLowerCase();
+        isCorrect = q.answer.some(a => a.toLowerCase() === val);
+        document.getElementById('blank-in').disabled = true;
+    }
+
+    if (isCorrect) {
+        state.score++;
+        dom.feedback.innerText = "AUTHENTICATION SUCCESSFUL";
+        dom.feedback.className = "fb-correct";
+    } else {
+        dom.feedback.innerText = q.type === 'fitb' ? `DATA MISMATCH. EXPECTED: ${q.answer[0]}` : "AUTHENTICATION FAILED";
+        dom.feedback.className = "fb-wrong";
+    }
+
+    dom.feedback.classList.remove('hidden');
+    dom.btnAction.innerText = state.index === masterBank.length - 1 ? "End Session" : "Proceed to Next Node";
 }
 
-function showResults() {
-    quizScreen.classList.add('hidden');
-    resultScreen.classList.remove('hidden');
-    document.getElementById('display-name').innerText = userName;
-    const pct = Math.round((score / bank.length) * 100);
-    document.getElementById('final-score').innerText = `${pct}%`;
-    document.getElementById('stats-text').innerText = `You answered ${score} out of ${bank.length} questions correctly.`;
+function showFinalResults() {
+    dom.quizView.classList.add('hidden');
+    dom.resultView.classList.remove('hidden');
+    document.getElementById('res-name').innerText = state.user;
+    const pct = Math.round((state.score / masterBank.length) * 100);
+    document.getElementById('res-score').innerText = `${pct}%`;
+    document.getElementById('res-details').innerText = `Node clearance: ${state.score} / ${masterBank.length} points secured.`;
 }
 </script>
 
