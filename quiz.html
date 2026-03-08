@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Systems & DNS Master Quiz</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: #1e293b;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        h1 { text-align: center; color: var(--primary); margin-bottom: 0.5rem; }
+        .stats { text-align: center; color: var(--secondary); margin-bottom: 2rem; font-weight: bold; }
+
+        .question-box { display: none; }
+        .question-box.active { display: block; animation: fadeIn 0.4s; }
+
+        .question-text { font-size: 1.2rem; font-weight: 600; margin-bottom: 1.5rem; }
+        
+        .options { display: grid; gap: 10px; }
+        .option-label {
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+        }
+        .option-label:hover { background-color: #f1f5f9; border-color: var(--primary); }
+        .option-label input { margin-right: 15px; transform: scale(1.2); }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .controls { margin-top: 2rem; display: flex; justify-content: space-between; }
+
+        button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+        .btn-next { background: var(--primary); color: white; }
+        .btn-restart { background: var(--secondary); color: white; display: block; margin: 20px auto; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        #result-screen { text-align: center; display: none; }
+        .score-circle {
+            width: 150px; height: 150px; border-radius: 50%;
+            border: 8px solid var(--primary);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem; font-weight: bold; margin: 20px auto;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-container" class="card">
+        <h1>Master Reviewer Quiz</h1>
+        <div class="stats" id="progress">Question 1 of 67</div>
+        
+        <div id="questions-area"></div>
+
+        <div class="controls">
+            <span id="feedback"></span>
+            <button id="next-btn" class="btn-next">Next Question</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="card">
+        <h1>Quiz Complete!</h1>
+        <div class="score-circle" id="final-score">0%</div>
+        <p id="score-text"></p>
+        <button onclick="location.reload()" class="btn-restart">Retake Quiz</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    { q: "Why is DNS described as a distributed system?", type: "ma", options: ["No single server contains all DNS records", "DNS data is shared across multiple servers globally", "Authority is delegated to different zones", "All queries are answered by root servers"], answer: [0, 1, 2] },
+    { q: "Which characteristics apply to reverse lookup zones?", type: "ma", options: ["Map IP addresses to hostnames", "Use PTR records", "Use the in-addr.arpa domain", "Are optional but important for validation"], answer: [0, 1, 2, 3] },
+    { q: "Why are IP octets reversed in reverse DNS zones?", type: "ma", options: ["To follow DNS hierarchical delegation", "To enable subnet-based authority", "To match DNS tree structure", "To improve performance"], answer: [0, 1, 2] },
+    { q: "Which BIND9 settings control who can query the DNS server?", type: "ma", options: ["allow-query", "allow-recursion", "version", "directory"], answer: [0, 1] },
+    { q: "Why must the SOA serial number be incremented after changes?", type: "ma", options: ["To signal updates to secondary servers", "To trigger zone transfers", "To enable recursion", "To clear client caches"], answer: [0, 1] },
+    { q: "Why must DNS servers use static IP addresses?", type: "ma", options: ["DNS records depend on stable addressing", "Clients cache DNS server IPs", "Dynamic IPs can disrupt resolution", "DHCP always breaks DNS"], answer: [0, 1, 2] },
+    { q: "Which DNS records map hostnames to IP addresses?", type: "ma", options: ["A record", "AAAA record", "PTR record", "MX record"], answer: [0, 1] },
+    { q: "Which records are essential in a forward lookup zone?", type: "ma", options: ["SOA", "NS", "A", "PTR"], answer: [0, 1, 2] },
+    { q: "DNS caching improves performance because it:", type: "ma", options: ["Reduces repeated external queries", "Speeds up repeated name resolution", "Eliminates the need for root servers permanently", "Lowers DNS server workload"], answer: [0, 1, 3] },
+    { q: "Which tasks are performed by a recursive DNS resolver?", type: "ma", options: ["Queries root servers when needed", "Contacts authoritative servers", "Stores temporary answers in cache", "Hosts the zone file for every domain"], answer: [0, 1, 2] },
+    { q: "Which components are involved when resolving a domain name for the first time?", type: "ma", options: ["Recursive resolver", "Root server", "TLD server", "DHCP server"], answer: [0, 1, 2] },
+    { q: "Which characteristics make DNS a hierarchical system?", type: "ma", options: ["Root servers are at the top", "Authority is delegated by levels", "Domains are structured by labels", "All records are stored in one database"], answer: [0, 1, 2] },
+    { q: "Which statements correctly describe the purpose of DNS?", type: "ma", options: ["Converts names into IP addresses", "Supports reverse lookups", "Assigns IP addresses automatically", "Helps users avoid memorizing IP numbers"], answer: [0, 1, 3] },
+    { q: "Which statements describe a forward lookup zone?", type: "ma", options: ["Converts hostname to IP", "Contains A records", "Used for reverse resolution", "Used by client name queries"], answer: [0, 1, 3] },
+    { q: "Which statements about CNAME records are correct?", type: "ma", options: ["They create aliases", "They point one hostname to another", "They store IPv4 addresses directly", "They simplify hostname redirection"], answer: [0, 1, 3] },
+    { q: "Which BIND9 options directly affect recursive resolution?", type: "ma", options: ["recursion yes", "allow-recursion", "version", "forwarders"], answer: [0, 1, 3] },
+    { q: "Which files define global BIND9 behavior?", type: "ma", options: ["named.conf.options", "named.conf.local", "db.example.com", "resolv.conf"], answer: [0, 1] },
+    { q: "Which SOA fields control zone synchronization?", type: "ma", options: ["Serial", "Refresh", "Retry", "TTL"], answer: [0, 1, 2] },
+    { q: "Which elements must exist in a valid zone file?", type: "ma", options: ["SOA", "NS", "A record", "MX record"], answer: [0, 1] },
+    { q: "Which statements describe a master zone?", type: "ma", options: ["Holds original writable records", "Primary source for transfers", "Can update serial numbers directly", "Depends entirely on secondary server"], answer: [0, 1, 2] },
+    { q: "Which commands validate BIND configuration correctness?", type: "ma", options: ["named-checkconf", "named-checkzone", "dig", "nslookup"], answer: [0, 1] },
+    { q: "Which actions are required after modifying zone files?", type: "ma", options: ["Increment serial number", "Restart bind9", "Run named-checkzone", "Reboot Ubuntu"], answer: [0, 1, 2] },
+    { q: "Incorrect zone file permissions may result in:", type: "ma", options: ["BIND cannot read files", "Zone load failure", "Service startup errors", "Faster DNS resolution"], answer: [0, 1, 2] },
+    { q: "Which configurations can cause DNS security risks?", type: "ma", options: ["allow-query any", "allow-recursion any", "version disclosed", "static IP address"], answer: [0, 1, 2] },
+    { q: "Which practices improve DNS reliability and availability?", type: "ma", options: ["Secondary servers", "Correct serial updates", "Static IP addressing", "Frequent hostname changes"], answer: [0, 1, 2] },
+    { q: "Which configurations allow a Windows DNS server to resolve internet domains?", type: "ma", options: ["Forwarders", "Root hints", "Reverse lookup zone", "Static IP"], answer: [0, 1] },
+    { q: "Which steps are required to configure a forward lookup zone on Windows DNS?", type: "ma", options: ["Create New Zone", "Select Primary Zone", "Add A records", "Enable DHCP scope"], answer: [0, 1, 2] },
+    { q: "Which conditions indicate a functioning DNS server?", type: "ma", options: ["nslookup returns IP", "dig resolves hostname", "zone loads successfully", "DHCP assigns IP"], answer: [0, 1, 2] },
+    { q: "Which tools are used to test DNS resolution?", type: "ma", options: ["nslookup", "dig", "ping", "chmod"], answer: [0, 1, 2] },
+    { q: "In Linux DHCP configuration (isc-dhcp-server), which parameters must be defined?", type: "ma", options: ["subnet", "range", "routers", "smbpasswd"], answer: [0, 1, 2] },
+    { q: "A company wants internal domain resolution but not internet exposure. Which setup is appropriate?", type: "ma", options: ["Private forward zone", "Internal BIND server", "No public NS delegation", "Public MX record"], answer: [0, 1, 2] },
+    { q: "An administrator wants to reserve a specific IP address for a printer via DHCP. What is required?", type: "ma", options: ["MAC address", "Fixed-address entry", "DNS forwarder", "PTR record"], answer: [0, 1] },
+    { q: "A remote branch reports they cannot access the Ubuntu Server. Which commands verify IP and interfaces?", type: "ma", options: ["ip a", "ip addr", "chmod", "ping localhost"], answer: [0, 1] },
+    { q: "You are preparing an Ubuntu Server before deploying a web application. Which commands update package information?", type: "ma", options: ["apt update", "apt upgrade", "systemctl status", "chmod 755"], answer: [0, 1] },
+    { q: "After modifying network configuration on Ubuntu Server, which commands restart networking?", type: "ma", options: ["netplan apply", "systemctl restart networking", "reboot", "named-checkconf"], answer: [0, 1] },
+    { q: "Which records are typically found in a DNS zone file?", type: "ma", options: ["SOA", "NS", "A", "DHCP"], answer: [0, 1, 2] },
+    { q: "Which statements describe Samba security modes and best practices?", type: "ma", options: ["Use smbpasswd for users", "Restrict guest access when needed", "Restart smbd after changes", "Use chmod to create DNS zones"], answer: [0, 1, 2] },
+    { q: "What happens when a DHCP lease expires?", type: "ma", options: ["Client renews lease", "DHCP server may assign new IP", "DNS server shuts down", "Router resets automatically"], answer: [0, 1] },
+    // Fill in the Blanks
+    { q: "The type of DNS record used to map an IP address back to a hostname in reverse lookup zones.", type: "fitb", answer: ["PTR"] },
+    { q: "After editing the hostname of an Ubuntu Server, the command used to apply the new hostname immediately is:", type: "fitb", answer: ["hostnamectl set-hostname"] },
+    { q: "In Windows Server Core, the text-based utility used to configure hostname, domain, and network settings is:", type: "fitb", answer: ["sconfig"] },
+    { q: "To change file ownership from one user to another in Ubuntu Server, the command used is:", type: "fitb", answer: ["chown"] },
+    { q: "A Linux administrator needs to change file permissions to allow execution of a script. The command used is:", type: "fitb", answer: ["chmod"] },
+    { q: "After modifying firewall rules in Windows Defender Firewall, you verify rules under the section called:", type: "fitb", answer: ["Inbound Rules", "Outbound Rules"] },
+    { q: "To check active network connections and listening ports in Windows Server, the command is:", type: "fitb", answer: ["netstat -an"] },
+    { q: "A Windows administrator wants to test connectivity to a remote server. The command used is:", type: "fitb", answer: ["ping"] },
+    { q: "In modern Linux distributions, the replacement command for checking open ports instead of netstat is:", type: "fitb", answer: ["ss"] },
+    { q: "A systems engineer wants to verify which ports are actively listening on a Linux server. The traditional command used is:", type: "fitb", answer: ["netstat"] },
+    { q: "To allow SSH traffic through Ubuntu’s firewall, the command used is:", type: "fitb", answer: ["ufw allow ssh"] },
+    { q: "While securing an Ubuntu Server, you enable the Uncomplicated Firewall using the command:", type: "fitb", answer: ["ufw enable"] },
+    { q: "To enable a service so that it automatically starts during boot on Ubuntu Server, you use:", type: "fitb", answer: ["systemctl enable"] },
+    { q: "To immediately start the Linux DHCP service without rebooting, the command is:", type: "fitb", answer: ["systemctl start isc-dhcp-server"] },
+    { q: "After editing a config file, you must restart the Apache service. The command is:", type: "fitb", answer: ["systemctl restart apache2"] },
+    { q: "To verify whether the SSH service is currently running on Ubuntu Server, you use the command:", type: "fitb", answer: ["systemctl status ssh"] },
+    { q: "You need more detailed network info including DNS and DHCP on Windows Server. The command is:", type: "fitb", answer: ["ipconfig /all"] },
+    { q: "The command to check IPv4 and gateway configuration on Windows is:", type: "fitb", answer: ["ipconfig"] },
+    { q: "The default port number of SSH is:", type: "fitb", answer: ["22"] },
+    { q: "The Windows Server tool used to install roles and features is called:", type: "fitb", answer: ["Server Manager"] },
+    { q: "During Ubuntu installation, the command used to update package lists is:", type: "fitb", answer: ["apt update"] },
+    { q: "A Linux-based service that assigns IP addresses automatically to client machines.", type: "fitb", answer: ["DHCP", "isc-dhcp-server"] },
+    // True/False
+    { q: "Disabling root login over SSH is considered a security best practice.", type: "mc", options: ["True", "False"], answer: 0 },
+    { q: "Windows Defender Firewall with Advanced Security allows administrators to create rules based on ports and programs.", type: "mc", options: ["True", "False"], answer: 0 },
+    { q: "Samba allows Linux servers to share files using SMB protocol so Windows clients can access them.", type: "mc", options: ["True", "False"], answer: 0 },
+    { q: "The chmod command in Linux changes file ownership from one user to another.", type: "mc", options: ["True", "False"], answer: 1 },
+    { q: "Restarting the networking service in Ubuntu always requires a full system reboot.", type: "mc", options: ["True", "False"], answer: 1 },
+    // Identification
+    { q: "A Windows Server administrator needs to remotely manage multiple servers from a single interface without logging in locally.", type: "fitb", answer: ["Server Manager"] },
+    { q: "A Windows Server administrator wants to automatically distribute IP addresses to client computers.", type: "fitb", answer: ["DHCP Server"] }
+];
+
+let currentQuestionIndex = 0;
+let score = 0;
+
+const questionsArea = document.getElementById('questions-area');
+const progressText = document.getElementById('progress');
+const nextBtn = document.getElementById('next-btn');
+const resultScreen = document.getElementById('result-screen');
+const quizContainer = document.getElementById('quiz-container');
+
+function initQuiz() {
+    quizData.forEach((data, index) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = `question-box ${index === 0 ? 'active' : ''}`;
+        qDiv.id = `q-${index}`;
+
+        let html = `<div class="question-text">${data.q}</div>`;
+        
+        if (data.type === 'ma' || data.type === 'mc') {
+            html += `<div class="options">`;
+            data.options.forEach((opt, i) => {
+                const inputType = data.type === 'ma' ? 'checkbox' : 'radio';
+                html += `
+                    <label class="option-label">
+                        <input type="${inputType}" name="q${index}" value="${i}">
+                        ${opt}
+                    </label>
+                `;
+            });
+            html += `</div>`;
+        } else if (data.type === 'fitb') {
+            html += `<input type="text" id="input-${index}" placeholder="Type your answer here...">`;
+        }
+
+        qDiv.innerHTML = html;
+        questionsArea.appendChild(qDiv);
+    });
+}
+
+function checkAnswer() {
+    const data = quizData[currentQuestionIndex];
+    let isCorrect = false;
+
+    if (data.type === 'mc') {
+        const selected = document.querySelector(`input[name="q${currentQuestionIndex}"]:checked`);
+        if (selected && parseInt(selected.value) === data.answer) isCorrect = true;
+    } 
+    else if (data.type === 'ma') {
+        const selected = Array.from(document.querySelectorAll(`input[name="q${currentQuestionIndex}"]:checked`)).map(el => parseInt(el.value));
+        isCorrect = JSON.stringify(selected.sort()) === JSON.stringify(data.answer.sort());
+    } 
+    else if (data.type === 'fitb') {
+        const val = document.getElementById(`input-${currentQuestionIndex}`).value.trim().toLowerCase();
+        isCorrect = data.answer.some(ans => val === ans.toLowerCase());
+    }
+
+    if (isCorrect) score++;
+}
+
+nextBtn.addEventListener('click', () => {
+    checkAnswer();
+    
+    document.getElementById(`q-${currentQuestionIndex}`).classList.remove('active');
+    currentQuestionIndex++;
+
+    if (currentQuestionIndex < quizData.length) {
+        document.getElementById(`q-${currentQuestionIndex}`).classList.add('active');
+        progressText.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        if (currentQuestionIndex === quizData.length - 1) nextBtn.innerText = "Show Results";
+    } else {
+        showResults();
+    }
+});
+
+function showResults() {
+    quizContainer.style.display = 'none';
+    resultScreen.style.display = 'block';
+    const percent = Math.round((score / quizData.length) * 100);
+    document.getElementById('final-score').innerText = `${percent}%`;
+    document.getElementById('score-text').innerText = `You got ${score} out of ${quizData.length} questions correct.`;
+}
+
+initQuiz();
+</script>
+
+</body>
+</html>
